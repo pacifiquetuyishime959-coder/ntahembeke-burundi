@@ -2,6 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'data/ntahembeke_data.dart';
 
+class TrustedContact {
+  final String name;
+  final String phone;
+  final String relation;
+
+  const TrustedContact({
+    required this.name,
+    required this.phone,
+    this.relation = 'Proche',
+  });
+}
+
 void main() {
   runApp(const NtahembekeApp());
 }
@@ -19,9 +31,9 @@ class _NtahembekeAppState extends State<NtahembekeApp> {
   String _userName = 'Aline N.';
   String _userPhone = '+257 79 00 00 00';
 
-  final List> _trustedContacts = [
-    {'name': 'Sœur / Mère', 'phone': '+257 79 11 22 33', 'relation': 'Famille'},
-    {'name': 'Ami(e) proche', 'phone': '+257 79 44 55 66', 'relation': 'Proche'},
+  final List<TrustedContact> _trustedContacts = [
+    const TrustedContact(name: 'Sœur / Mère', phone: '+257 79 11 22 33', relation: 'Famille'),
+    const TrustedContact(name: 'Ami(e) proche', phone: '+257 79 44 55 66', relation: 'Proche'),
   ];
 
   @override
@@ -66,9 +78,6 @@ class _NtahembekeAppState extends State<NtahembekeApp> {
   }
 }
 
-// ============================================================================
-// ÉCRAN 1-2 : ACCUEIL, LANGUE & INSCRIPTION RAPIDE
-// ============================================================================
 class WelcomeAuthScreen extends StatefulWidget {
   final bool isKirundi;
   final ValueChanged<bool> onLanguageChanged;
@@ -212,16 +221,13 @@ class _WelcomeAuthScreenState extends State<WelcomeAuthScreen> {
   }
 }
 
-// ============================================================================
-// NAVIGATION PRINCIPALE (5 ONGLETS)
-// ============================================================================
 class NtahembekeMainShell extends StatefulWidget {
   final bool isKirundi;
   final String userName;
   final String userPhone;
-  final List> trustedContacts;
+  final List<TrustedContact> trustedContacts;
   final ValueChanged<bool> onLanguageChanged;
-  final ValueChanged> onAddContact;
+  final ValueChanged<TrustedContact> onAddContact;
   final ValueChanged<int> onRemoveContact;
   final VoidCallback onLogout;
 
@@ -335,13 +341,10 @@ class _NtahembekeMainShellState extends State<NtahembekeMainShell> {
   }
 }
 
-// ============================================================================
-// ÉCRAN 4 & 7 : TABLEAU DE BORD + GRAND BOUTON SOS + LAMPE DE POCHE
-// ============================================================================
 class HomeDashboardScreen extends StatefulWidget {
   final bool isKirundi;
   final String userName;
-  final List> trustedContacts;
+  final List<TrustedContact> trustedContacts;
   final ValueChanged<int> onNavigate;
 
   const HomeDashboardScreen({
@@ -546,12 +549,9 @@ class _DashTile extends StatelessWidget {
   }
 }
 
-// ============================================================================
-// ÉCRAN 5, 6 & 8 : PRÉPARER MON TRAJET, PARTAGE & CONFIRMATION D'ARRIVÉE
-// ============================================================================
 class TripAndShareScreen extends StatefulWidget {
   final bool isKirundi;
-  final List> trustedContacts;
+  final List<TrustedContact> trustedContacts;
 
   const TripAndShareScreen({
     super.key,
@@ -720,9 +720,6 @@ class _TripAndShareScreenState extends State<TripAndShareScreen> {
   }
 }
 
-// ============================================================================
-// ÉCRAN 9 & 10 : ZONES NON ÉCLAIRÉES & SIGNALEMENT COMMUNAUTAIRE
-// ============================================================================
 class ZonesAndReportScreen extends StatefulWidget {
   final bool isKirundi;
   const ZonesAndReportScreen({super.key, required this.isKirundi});
@@ -849,9 +846,6 @@ class _ZonesAndReportScreenState extends State<ZonesAndReportScreen> {
   }
 }
 
-// ============================================================================
-// ÉCRAN 11 & 12 : LIEUX D'ASSISTANCE VÉRIFIÉS & CONSEILS DE SÉCURITÉ
-// ============================================================================
 class HelpAndTipsScreen extends StatelessWidget {
   final bool isKirundi;
   const HelpAndTipsScreen({super.key, required this.isKirundi});
@@ -951,15 +945,12 @@ class HelpAndTipsScreen extends StatelessWidget {
   }
 }
 
-// ============================================================================
-// ÉCRAN 3 & 13 : CONTACTS DE CONFIANCE & PROFIL
-// ============================================================================
 class ContactsAndProfileScreen extends StatefulWidget {
   final bool isKirundi;
   final String userName;
   final String userPhone;
-  final List> trustedContacts;
-  final ValueChanged> onAddContact;
+  final List<TrustedContact> trustedContacts;
+  final ValueChanged<TrustedContact> onAddContact;
   final ValueChanged<int> onRemoveContact;
   final VoidCallback onLogout;
 
@@ -1017,8 +1008,8 @@ class _ContactsAndProfileScreenState extends State<ContactsAndProfileScreen> {
             margin: const EdgeInsets.only(bottom: 8),
             child: ListTile(
               leading: const Icon(Icons.verified_user, color: Colors.greenAccent),
-              title: Text(c['name'] ?? ''),
-              subtitle: Text(c['phone'] ?? ''),
+              title: Text(c.name),
+              subtitle: Text(c.phone),
               trailing: IconButton(
                 icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
                 onPressed: () => widget.onRemoveContact(i),
@@ -1031,3 +1022,41 @@ class _ContactsAndProfileScreenState extends State<ContactsAndProfileScreen> {
           controller: _nameCtrl,
           decoration: InputDecoration(
             labelText: rn ? 'Izina ry’umuntu wizewe' : 'Nom du contact',
+            border: const OutlineInputBorder(),
+            filled: true,
+            fillColor: const Color(0xFF1E293B),
+          ),
+        ),
+        const SizedBox(height: 10),
+        TextField(
+          controller: _phoneCtrl,
+          keyboardType: TextInputType.phone,
+          decoration: InputDecoration(
+            labelText: rn ? 'Inomero ya terefone' : 'Numéro de téléphone',
+            border: const OutlineInputBorder(),
+            filled: true,
+            fillColor: const Color(0xFF1E293B),
+          ),
+        ),
+        const SizedBox(height: 10),
+        ElevatedButton.icon(
+          style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF2563EB), foregroundColor: Colors.white),
+          icon: const Icon(Icons.person_add),
+          label: Text(rn ? 'Ongerako umuntu' : 'Ajouter un contact de confiance'),
+          onPressed: () {
+            if (_nameCtrl.text.trim().isEmpty) return;
+            widget.onAddContact(
+              TrustedContact(
+                name: _nameCtrl.text.trim(),
+                phone: _phoneCtrl.text.trim(),
+                relation: 'Proche',
+              ),
+            );
+            _nameCtrl.clear();
+            _phoneCtrl.text = '+257 ';
+          },
+        ),
+      ],
+    );
+  }
+}
