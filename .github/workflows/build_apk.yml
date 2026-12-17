@@ -1,0 +1,39 @@
+name: Fabriquer APK Ntahembeke Burundi
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Installer Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Générer les fichiers Android manquants
+        run: flutter create . --project-name ntahembeke_burundi --org bi.ntahembeke.app
+
+      - name: Télécharger les dépendances
+        run: flutter pub get
+
+      - name: Compiler l'APK Android
+        run: flutter build apk --release
+
+      - name: Publier l'APK prêt à télécharger
+        uses: actions/upload-artifact@v4
+        with:
+          name: ntahembeke-burundi-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
